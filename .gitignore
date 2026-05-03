@@ -1,0 +1,28 @@
+# Python venv (created by install.sh, can grow several GB)
+env/
+
+# Logs from the service
+logs/
+*.log
+
+# Plist with absolute paths rendered by install.sh (lives in ~/Library/LaunchAgents)
+com.voxcpm.tts.local.plist
+
+# Backups created by patch
+app.py.bak.*
+
+# Test outputs
+test-output*.wav
+test-output*.mp3
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc

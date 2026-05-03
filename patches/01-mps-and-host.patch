@@ -1,0 +1,43 @@
+--- a/app.py
++++ b/app.py
+@@ -221,7 +221,14 @@
+ 
+ class VoxCPMDemo:
+     def __init__(self, model_id: str = "openbmb/VoxCPM2") -> None:
+-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
++        if torch.cuda.is_available():
++            self.device = "cuda"
++        elif torch.backends.mps.is_available():
++            self.device = "mps"
++            # Some VoxCPM ops don't have MPS kernels; let them fall back to CPU
++            os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
++        else:
++            self.device = "cpu"
+         logger.info(f"Running on device: {self.device}")
+ 
+         self.asr_model_id = "iic/SenseVoiceSmall"
+@@ -239,7 +246,12 @@
+         if self.voxcpm_model is not None:
+             return self.voxcpm_model
+         logger.info(f"Loading model: {self._model_id}")
+-        self.voxcpm_model = voxcpm.VoxCPM.from_pretrained(self._model_id, optimize=True)
++        # `optimize=True` triggers a CUDA-only graph optimization pass that
++        # raises on MPS/CPU. Only enable it when we actually have CUDA.
++        self.voxcpm_model = voxcpm.VoxCPM.from_pretrained(
++            self._model_id,
++            optimize=(self.device == "cuda"),
++        )
+         logger.info("Model loaded successfully.")
+         return self.voxcpm_model
+ 
+@@ -508,5 +520,9 @@
+         help="Local path or HuggingFace repo ID (default: openbmb/VoxCPM2)",
+     )
+     parser.add_argument("--port", type=int, default=8808, help="Server port")
++    parser.add_argument(
++        "--host", type=str, default="0.0.0.0",
++        help="Server host. Use 127.0.0.1 to keep the service local-only.",
++    )
+     args = parser.parse_args()
+-    run_demo(model_id=args.model_id, server_port=args.port)
++    run_demo(model_id=args.model_id, server_port=args.port, server_name=args.host)

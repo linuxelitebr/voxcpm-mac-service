@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.voxcpm.tts</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__VENV_PYTHON__</string>
+        <string>__VOXCPM_DIR__/app.py</string>
+        <string>--model-id</string>
+        <string>__MODEL_ID__</string>
+        <string>--port</string>
+        <string>7863</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__VOXCPM_DIR__</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- VoxCPM has ops without an MPS kernel; fall back silently to CPU -->
+        <key>PYTORCH_ENABLE_MPS_FALLBACK</key>
+        <string>1</string>
+        <!-- Without this, Python prints only hit the log when the buffer fills -->
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+        <!-- /opt/homebrew/bin first for any subprocess that shells out (ffmpeg etc) -->
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <!-- Quieter funasr/modelscope output -->
+        <key>TOKENIZERS_PARALLELISM</key>
+        <string>false</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Restart on crash, but respect a clean exit so launchctl unload actually stops it -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>Crashed</key>
+        <true/>
+    </dict>
+
+    <!-- 10s between restarts so it doesn't spin in a tight loop if something is broken -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>__LOG_DIR__/voxcpm.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__LOG_DIR__/voxcpm.err.log</string>
+
+    <!-- Interactive: right priority for UI / low latency services -->
+    <key>ProcessType</key>
+    <string>Interactive</string>
+</dict>
+</plist>
